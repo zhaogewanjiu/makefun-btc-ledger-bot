@@ -78,6 +78,9 @@ function decide(line: string): object {
   const tNum = t as number;
   const openPx = Number(BigInt(open)) / 1e12;
   const closePx = Number(BigInt(close)) / 1e12;
+  // A zero price is a data glitch, not a signal: never trade on it, and keep
+  // it out of the EMA/momentum history so it cannot poison later decisions.
+  if (!(openPx > 0) || !(closePx > 0)) return { action: 'hold' };
   if (asset === 'ETH') step++;
 
   let v = views.get(asset);
